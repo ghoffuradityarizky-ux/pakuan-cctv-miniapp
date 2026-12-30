@@ -1,0 +1,1515 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Pakuan Network — Live CCTV Bogor &amp; Puncak</title>
+  <meta name="description" content="Telegram Mini App pantauan live CCTV lalu lintas Bogor, Puncak, Cisarua, dan sekitarnya dari Pakuan Network." />
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    :root {
+      --bg: var(--tg-theme-bg-color, #0f1419);
+      --bg-secondary: var(--tg-theme-secondary-bg-color, #161d24);
+      --surface: var(--tg-theme-section-bg-color, #1b242e);
+      --surface-elevated: #222e3a;
+      --border: rgba(148, 163, 184, 0.16);
+      --text: var(--tg-theme-text-color, #f1f5f9);
+      --text-muted: var(--tg-theme-hint-color, #94a3b8);
+      --accent: var(--tg-theme-button-color, #2563eb);
+      --accent-text: var(--tg-theme-button-text-color, #ffffff);
+      --live: #ef4444;
+      --live-bg: rgba(239, 68, 68, 0.14);
+      --success: #10b981;
+      --radius: 14px;
+      --radius-sm: 10px;
+      --shadow: 0 2px 10px rgba(0, 0, 0, 0.18);
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+    }
+
+    @media (prefers-color-scheme: light) {
+      :root:not([data-theme="dark"]) {
+        --bg: var(--tg-theme-bg-color, #f4f6f8);
+        --bg-secondary: var(--tg-theme-secondary-bg-color, #e9eef3);
+        --surface: var(--tg-theme-section-bg-color, #ffffff);
+        --surface-elevated: #f8fafc;
+        --border: rgba(15, 23, 42, 0.1);
+        --text: var(--tg-theme-text-color, #0f172a);
+        --text-muted: var(--tg-theme-hint-color, #64748b);
+        --shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
+      }
+    }
+
+    [data-theme="light"] {
+      --bg: var(--tg-theme-bg-color, #f4f6f8);
+      --bg-secondary: var(--tg-theme-secondary-bg-color, #e9eef3);
+      --surface: var(--tg-theme-section-bg-color, #ffffff);
+      --surface-elevated: #f8fafc;
+      --border: rgba(15, 23, 42, 0.1);
+      --text: var(--tg-theme-text-color, #0f172a);
+      --text-muted: var(--tg-theme-hint-color, #64748b);
+      --shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-size: 14px;
+      line-height: 1.45;
+      min-height: 100vh;
+      overscroll-behavior-y: none;
+    }
+
+    button, input, select {
+      font-family: inherit;
+      font-size: inherit;
+      color: inherit;
+    }
+
+    /* Header */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: var(--bg);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 14px 10px;
+      backdrop-filter: blur(12px);
+    }
+
+    .topbar-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .brand-mark {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      color: var(--live);
+    }
+
+    .brand-text {
+      min-width: 0;
+    }
+
+    .brand-text h1 {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .brand-meta {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .icon-btn {
+      height: 34px;
+      min-width: 34px;
+      padding: 0 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: 600;
+      transition: transform 0.12s ease, opacity 0.12s ease, background 0.15s ease;
+    }
+
+    .icon-btn:active {
+      transform: scale(0.96);
+    }
+
+    .icon-btn.primary {
+      background: var(--accent);
+      border-color: transparent;
+      color: var(--accent-text);
+    }
+
+    .icon-btn.active {
+      background: var(--accent);
+      border-color: transparent;
+      color: var(--accent-text);
+    }
+
+    /* Filter & Layout Bar */
+    .controls {
+      padding: 10px 14px 4px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .search-layout-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .search-wrap {
+      position: relative;
+      flex: 1;
+      min-width: 0;
+    }
+
+    .search-wrap svg {
+      position: absolute;
+      left: 11px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-muted);
+      pointer-events: none;
+    }
+
+    .search-input {
+      width: 100%;
+      height: 36px;
+      padding: 0 12px 0 34px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      outline: none;
+      font-size: 13px;
+    }
+
+    .search-input:focus {
+      border-color: var(--accent);
+    }
+
+    .layout-group {
+      display: inline-flex;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 2px;
+      flex-shrink: 0;
+    }
+
+    .layout-btn {
+      height: 30px;
+      padding: 0 9px;
+      border: none;
+      border-radius: 7px;
+      background: transparent;
+      color: var(--text-muted);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .layout-btn.active {
+      background: var(--accent);
+      color: var(--accent-text);
+    }
+
+    .chips-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      padding-bottom: 4px;
+    }
+
+    .chips-row::-webkit-scrollbar {
+      display: none;
+    }
+
+    .chip {
+      flex-shrink: 0;
+      height: 30px;
+      padding: 0 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-muted);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    .chip.active {
+      background: var(--text);
+      color: var(--bg);
+      border-color: transparent;
+    }
+
+    /* Info Strip */
+    .status-strip {
+      margin: 6px 14px 10px;
+      padding: 8px 12px;
+      border-radius: var(--radius-sm);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .status-strip-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .toggle-inline {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      font-weight: 600;
+      color: var(--text);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .toggle-inline input {
+      accent-color: var(--accent);
+      width: 15px;
+      height: 15px;
+      margin: 0;
+    }
+
+    /* Camera Grid */
+    main {
+      padding: 0 14px 86px;
+    }
+
+    .camera-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+
+    .camera-grid.cols-2 {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    @media (min-width: 760px) {
+      .camera-grid.cols-1 {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .camera-grid.cols-2 {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+    }
+
+    .cam-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .video-box {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: #090d11;
+      overflow: hidden;
+    }
+
+    .video-box iframe {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      border: 0;
+      display: block;
+    }
+
+    .video-poster {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      background: #0b1117;
+      background-size: cover;
+      background-position: center;
+      cursor: pointer;
+      border: none;
+      width: 100%;
+      padding: 12px;
+      color: #f8fafc;
+    }
+
+    .video-poster::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(9, 13, 17, 0.35), rgba(9, 13, 17, 0.72));
+    }
+
+    .play-circle {
+      position: relative;
+      z-index: 1;
+      width: 44px;
+      height: 44px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      display: grid;
+      place-items: center;
+      color: #ffffff;
+    }
+
+    .poster-hint {
+      position: relative;
+      z-index: 1;
+      font-size: 12px;
+      font-weight: 600;
+      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.6);
+    }
+
+    .cam-body {
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .camera-grid.cols-2 .cam-body {
+      padding: 8px 9px;
+    }
+
+    .cam-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .cam-title-wrap {
+      min-width: 0;
+    }
+
+    .cam-title {
+      margin: 0;
+      font-size: 13.5px;
+      font-weight: 700;
+      line-height: 1.3;
+      color: var(--text);
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .camera-grid.cols-2 .cam-title {
+      font-size: 12px;
+    }
+
+    .cam-sub {
+      margin-top: 2px;
+      font-size: 11.5px;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .live-tag {
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: var(--live-bg);
+      color: var(--live);
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+    }
+
+    .live-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 999px;
+      background: var(--live);
+    }
+
+    .cam-actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding-top: 4px;
+      border-top: 1px solid var(--border);
+    }
+
+    .cam-action-group {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .mini-btn {
+      height: 28px;
+      padding: 0 8px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .mini-btn:hover {
+      color: var(--text);
+      background: var(--bg-secondary);
+    }
+
+    .mini-btn.fav-on {
+      color: #f59e0b;
+      border-color: rgba(245, 158, 11, 0.35);
+    }
+
+    .camera-grid.cols-2 .mini-btn span {
+      display: none;
+    }
+
+    /* Empty State */
+    .empty-state {
+      text-align: center;
+      padding: 36px 18px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      color: var(--text-muted);
+    }
+
+    /* Bottom Channel Bar */
+    .bottom-bar {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 25;
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      padding: 10px 14px calc(10px + env(safe-area-inset-bottom, 0px));
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .bottom-note {
+      font-size: 12px;
+      color: var(--text-muted);
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .bottom-note strong {
+      color: var(--text);
+    }
+
+    /* Modal / Sheet */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: rgba(0, 0, 0, 0.65);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      padding: 0;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    @media (min-width: 640px) {
+      .modal-backdrop {
+        align-items: center;
+        padding: 16px;
+      }
+    }
+
+    .modal-sheet {
+      width: 100%;
+      max-width: 560px;
+      max-height: 92vh;
+      overflow-y: auto;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px 18px 0 0;
+      padding: 16px 16px calc(18px + env(safe-area-inset-bottom, 0px));
+    }
+
+    @media (min-width: 640px) {
+      .modal-sheet {
+        border-radius: 16px;
+      }
+    }
+
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .modal-head h2 {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 700;
+    }
+
+    .form-group {
+      margin-bottom: 12px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 5px;
+    }
+
+    .form-control {
+      width: 100%;
+      height: 40px;
+      padding: 0 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      outline: none;
+    }
+
+    .form-control:focus {
+      border-color: var(--accent);
+    }
+
+    .form-help {
+      margin-top: 5px;
+      font-size: 11.5px;
+      color: var(--text-muted);
+    }
+
+    .modal-footer {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 14px;
+    }
+
+    .btn-danger {
+      background: rgba(239, 68, 68, 0.14);
+      color: var(--live);
+      border-color: rgba(239, 68, 68, 0.25);
+      margin-right: auto;
+    }
+
+    /* Focus Player Modal */
+    .focus-sheet {
+      max-width: 780px;
+    }
+
+    .focus-video {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+      background: #000;
+      margin-bottom: 12px;
+    }
+
+    .focus-video iframe {
+      width: 100%;
+      height: 100%;
+      border: 0;
+      display: block;
+    }
+
+    .focus-switch-strip {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding: 4px 0 8px;
+      scrollbar-width: none;
+    }
+
+    .focus-switch-strip::-webkit-scrollbar {
+      display: none;
+    }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 72px;
+      transform: translateX(-50%) translateY(12px);
+      background: #0f172a;
+      color: #f8fafc;
+      padding: 9px 14px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 60;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
+      white-space: nowrap;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-row">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M23 7l-7 5 7 5V7z"></path>
+            <rect x="1" y="5" width="15" height="14" rx="2" ry="2"></rect>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <h1>Pakuan Network CCTV</h1>
+          <div class="brand-meta">
+            <span id="wibClock">--:--:-- WIB</span>
+            <span>•</span>
+            <span id="camCounter">0 kamera</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <button id="reloadAllBtn" class="icon-btn" type="button" title="Muat ulang semua stream">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="23 4 23 10 17 10"></polyline>
+            <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path>
+          </svg>
+        </button>
+        <button id="addCamBtn" class="icon-btn primary" type="button">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="12" y1="5" x2="12" y2="19"></line>
+            <line x1="5" y1="12" x2="19" y2="12"></line>
+          </svg>
+          <span>Tambah</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <section class="controls" aria-label="Filter dan tata letak CCTV">
+    <div class="search-layout-row">
+      <div class="search-wrap">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="11" cy="11" r="8"></circle>
+          <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+        </svg>
+        <input id="searchInput" class="search-input" type="search" placeholder="Cari lokasi (Gadog, Gunung Mas, Cisarua...)" autocomplete="off" />
+      </div>
+
+      <div class="layout-group" role="group" aria-label="Mode tampilan">
+        <button id="layout1Btn" class="layout-btn active" type="button" data-cols="1">1 Kol</button>
+        <button id="layout2Btn" class="layout-btn" type="button" data-cols="2">2×2</button>
+      </div>
+    </div>
+
+    <div id="areaChips" class="chips-row" role="tablist" aria-label="Filter wilayah"></div>
+  </section>
+
+  <div class="status-strip">
+    <div class="status-strip-left">
+      <span>Sumber: <strong>@PakuanNetwork</strong></span>
+    </div>
+    <label class="toggle-inline" title="Jika aktif, video baru dimuat saat diklik agar lebih hemat kuota">
+      <input id="saverToggle" type="checkbox" />
+      <span>Hemat Kuota</span>
+    </label>
+  </div>
+
+  <main>
+    <div id="cameraGrid" class="camera-grid cols-1"></div>
+  </main>
+
+  <footer class="bottom-bar">
+    <div class="bottom-note">
+      Stream mati/ganti link? Klik <strong>Edit</strong> di kartu atau cek channel resmi.
+    </div>
+    <button id="openChannelBtn" class="icon-btn" type="button">
+      <span>YouTube</span>
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
+        <polyline points="15 3 21 3 21 9"></polyline>
+        <line x1="10" y1="14" x2="21" y2="3"></line>
+      </svg>
+    </button>
+  </footer>
+
+  <!-- Modal Tambah / Edit Kamera -->
+  <div id="camModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="camModalTitle">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <h2 id="camModalTitle">Tambah Kamera CCTV</h2>
+        <button id="closeCamModalBtn" class="icon-btn" type="button" aria-label="Tutup">✕</button>
+      </div>
+      <form id="camForm">
+        <input type="hidden" id="camIdField" />
+        <div class="form-group">
+          <label for="camNameField">Nama Lokasi CCTV</label>
+          <input id="camNameField" class="form-control" type="text" placeholder="Contoh: Simpang Gadog Arah Puncak" required />
+        </div>
+        <div class="form-group">
+          <label for="camAreaField">Wilayah</label>
+          <select id="camAreaField" class="form-control">
+            <option value="Puncak & Cisarua">Puncak &amp; Cisarua</option>
+            <option value="Kota Bogor">Kota Bogor</option>
+            <option value="Sukabumi">Sukabumi</option>
+            <option value="Auto-Live">Auto-Live Channel</option>
+            <option value="Lainnya">Lainnya</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="camUrlField">Link YouTube Live / Playlist / Embed</label>
+          <input id="camUrlField" class="form-control" type="url" placeholder="https://www.youtube.com/watch?v=... atau /live/..." required />
+          <div class="form-help">Mendukung link <code>youtube.com/watch?v=</code>, <code>youtube.com/live/</code>, <code>youtu.be/</code>, <code>playlist?list=</code>, atau channel live.</div>
+        </div>
+        <div class="form-group">
+          <label for="camNoteField">Keterangan Singkat (Opsional)</label>
+          <input id="camNoteField" class="form-control" type="text" placeholder="Contoh: Cemerlang CCTV · KM 87" />
+        </div>
+        <div class="modal-footer">
+          <button id="deleteCamBtn" class="icon-btn btn-danger" type="button" style="display:none;">Hapus</button>
+          <button id="resetDefaultBtn" class="icon-btn" type="button" title="Kembalikan daftar awal Pakuan Network">Reset Default</button>
+          <button class="icon-btn primary" type="submit">Simpan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal Fokus Layar Penuh -->
+  <div id="focusModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="focusTitle">
+    <div class="modal-sheet focus-sheet">
+      <div class="modal-head">
+        <div>
+          <h2 id="focusTitle">CCTV Live</h2>
+          <div id="focusSub" class="cam-sub"></div>
+        </div>
+        <button id="closeFocusBtn" class="icon-btn" type="button" aria-label="Tutup">✕</button>
+      </div>
+      <div id="focusVideoBox" class="focus-video"></div>
+      <div id="focusSwitchStrip" class="focus-switch-strip"></div>
+      <div class="modal-footer" style="justify-content: space-between;">
+        <div style="display:flex; gap:6px;">
+          <button id="focusReloadBtn" class="icon-btn" type="button">Muat Ulang</button>
+          <button id="focusEditBtn" class="icon-btn" type="button">Edit Link</button>
+        </div>
+        <button id="focusOpenYtBtn" class="icon-btn primary" type="button">Buka di YouTube</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    const PAKUAN_CHANNEL_ID = "UC0fVOHCQqw3S8DWHE7OdCMA";
+    const PAKUAN_STREAMS_URL = "https://www.youtube.com/@PakuanNetwork/streams";
+    const STORAGE_KEY = "pakuan_cctv_cameras_v1";
+    const PREF_KEY = "pakuan_cctv_prefs_v1";
+
+    const DEFAULT_CAMERAS = [
+      {
+        id: "pakuan-autolive",
+        name: "Pakuan Network — Live Utama (Auto)",
+        area: "Auto-Live",
+        note: "Otomatis memutar siaran live aktif dari channel @PakuanNetwork",
+        sourceUrl: `https://www.youtube.com/embed/live_stream?channel=${PAKUAN_CHANNEL_ID}`,
+        channelId: PAKUAN_CHANNEL_ID,
+        favorite: true
+      },
+      {
+        id: "gunung-mas-gadog",
+        name: "Agrowisata Gunung Mas — Arah Gadog",
+        area: "Puncak & Cisarua",
+        note: "Cisarua KM 87 · by Cemerlang CCTV",
+        sourceUrl: "https://www.youtube.com/watch?v=N-wP_uSjWmE",
+        playlistUrl: "https://www.youtube.com/playlist?list=PLc_5-ii_2a5yqF2zw_ozx8kFs3n1cuhKx",
+        favorite: true
+      },
+      {
+        id: "gunung-mas-puncakpass",
+        name: "Agrowisata Gunung Mas — Arah Puncak Pass",
+        area: "Puncak & Cisarua",
+        note: "Cisarua KM 87 · by Cemerlang CCTV",
+        sourceUrl: "https://www.youtube.com/watch?v=dO_vdq99DGw",
+        favorite: false
+      },
+      {
+        id: "polsek-cisarua",
+        name: "Jalur Puncak Cisarua — Depan Polsek Cisarua",
+        area: "Puncak & Cisarua",
+        note: "Pantauan 24 Jam · by Cemerlang CCTV",
+        sourceUrl: "https://www.youtube.com/watch?v=RHIp9uWOB9E",
+        favorite: true
+      },
+      {
+        id: "baranangsiang-bogor",
+        name: "Lalu Lintas Baranangsiang Bogor",
+        area: "Kota Bogor",
+        note: "Real-Time · by Padjajaran CCTV",
+        sourceUrl: "https://www.youtube.com/watch?v=7dtqAEs32zA",
+        playlistUrl: "https://www.youtube.com/playlist?list=PLc_5-ii_2a5xaKcA9B79oQLwDq8VhRB5W",
+        favorite: false
+      },
+      {
+        id: "simpang-angkrong",
+        name: "Simpang Angkrong Parungkuda",
+        area: "Sukabumi",
+        note: "Live 24 Jam · Pakuan Network",
+        sourceUrl: "https://www.youtube.com/watch?v=rtUHIUxEBHs",
+        favorite: false
+      }
+    ];
+
+    const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
+
+    let cameras = [];
+    let state = {
+      area: "Semua",
+      search: "",
+      cols: 1,
+      saverMode: false,
+      loadedIds: new Set(),
+      reloadTick: 0,
+      focusCamId: null
+    };
+
+    function haptic(type = "light") {
+      try {
+        if (tg && tg.HapticFeedback) {
+          tg.HapticFeedback.impactOccurred(type);
+        }
+      } catch (_) {}
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(showToast._timer);
+      showToast._timer = setTimeout(() => el.classList.remove("show"), 2400);
+    }
+
+    function openExternal(url) {
+      haptic("light");
+      if (tg && typeof tg.openLink === "function") {
+        tg.openLink(url);
+      } else {
+        window.open(url, "_blank", "noopener,noreferrer");
+      }
+    }
+
+    function parseYouTubeSource(rawUrl, fallbackChannelId = null) {
+      const clean = (rawUrl || "").trim();
+      if (!clean) return { embedUrl: "", watchUrl: PAKUAN_STREAMS_URL, thumbUrl: "" };
+
+      // Channel live_stream embed
+      if (clean.includes("embed/live_stream") || fallbackChannelId) {
+        let chId = fallbackChannelId;
+        try {
+          const u = new URL(clean);
+          if (u.searchParams.get("channel")) chId = u.searchParams.get("channel");
+        } catch (_) {}
+        if (chId) {
+          return {
+            embedUrl: `https://www.youtube.com/embed/live_stream?channel=${encodeURIComponent(chId)}&autoplay=0&mute=1&playsinline=1&rel=0&modestbranding=1`,
+            watchUrl: `https://www.youtube.com/channel/${encodeURIComponent(chId)}/streams`,
+            thumbUrl: ""
+          };
+        }
+      }
+
+      // Extract Video ID or Playlist ID
+      let videoId = "";
+      let listId = "";
+      try {
+        const u = new URL(clean);
+        const host = u.hostname.replace(/^www\./, "");
+        listId = u.searchParams.get("list") || "";
+
+        if (host === "youtu.be") {
+          videoId = u.pathname.slice(1).split("/")[0];
+        } else if (host.includes("youtube.com") || host.includes("youtube-nocookie.com")) {
+          if (u.pathname === "/watch") {
+            videoId = u.searchParams.get("v") || "";
+          } else if (u.pathname.startsWith("/live/")) {
+            videoId = u.pathname.split("/live/")[1].split("/")[0];
+          } else if (u.pathname.startsWith("/embed/")) {
+            const seg = u.pathname.split("/embed/")[1].split("/")[0];
+            if (seg && seg !== "videoseries" && seg !== "live_stream") videoId = seg;
+          } else if (u.pathname.startsWith("/shorts/")) {
+            videoId = u.pathname.split("/shorts/")[1].split("/")[0];
+          }
+        }
+      } catch (_) {}
+
+      if (videoId) {
+        return {
+          embedUrl: `https://www.youtube.com/embed/${encodeURIComponent(videoId)}?autoplay=0&mute=1&playsinline=1&rel=0&modestbranding=1`,
+          watchUrl: `https://www.youtube.com/watch?v=${encodeURIComponent(videoId)}`,
+          thumbUrl: `https://i.ytimg.com/vi/${encodeURIComponent(videoId)}/hqdefault.jpg`
+        };
+      }
+
+      if (listId) {
+        return {
+          embedUrl: `https://www.youtube.com/embed/videoseries?list=${encodeURIComponent(listId)}&mute=1&playsinline=1&rel=0`,
+          watchUrl: `https://www.youtube.com/playlist?list=${encodeURIComponent(listId)}`,
+          thumbUrl: ""
+        };
+      }
+
+      // Generic fallback URL
+      return {
+        embedUrl: clean,
+        watchUrl: clean,
+        thumbUrl: ""
+      };
+    }
+
+    function saveData() {
+      const serialized = JSON.stringify(cameras);
+      try {
+        localStorage.setItem(STORAGE_KEY, serialized);
+        localStorage.setItem(PREF_KEY, JSON.stringify({
+          cols: state.cols,
+          saverMode: state.saverMode
+        }));
+      } catch (_) {}
+
+      // Also sync to Telegram CloudStorage when available inside Telegram
+      try {
+        if (tg && tg.CloudStorage && serialized.length < 4000) {
+          tg.CloudStorage.setItem(STORAGE_KEY, serialized);
+        }
+      } catch (_) {}
+    }
+
+    function loadData(callback) {
+      let localCams = null;
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) localCams = JSON.parse(raw);
+        const prefsRaw = localStorage.getItem(PREF_KEY);
+        if (prefsRaw) {
+          const prefs = JSON.parse(prefsRaw);
+          if (prefs.cols === 1 || prefs.cols === 2) state.cols = prefs.cols;
+          if (typeof prefs.saverMode === "boolean") state.saverMode = prefs.saverMode;
+        }
+      } catch (_) {}
+
+      if (tg && tg.CloudStorage) {
+        try {
+          tg.CloudStorage.getItem(STORAGE_KEY, (err, val) => {
+            if (!err && val) {
+              try {
+                const parsed = JSON.parse(val);
+                if (Array.isArray(parsed) && parsed.length > 0) {
+                  cameras = parsed;
+                  callback();
+                  return;
+                }
+              } catch (_) {}
+            }
+            cameras = Array.isArray(localCams) && localCams.length > 0
+              ? localCams
+              : structuredClone(DEFAULT_CAMERAS);
+            callback();
+          });
+          return;
+        } catch (_) {}
+      }
+
+      cameras = Array.isArray(localCams) && localCams.length > 0
+        ? localCams
+        : structuredClone(DEFAULT_CAMERAS);
+      callback();
+    }
+
+    function getFilteredCameras() {
+      const q = state.search.trim().toLowerCase();
+      return cameras.filter((cam) => {
+        if (state.area === "Favorit" && !cam.favorite) return false;
+        if (state.area !== "Semua" && state.area !== "Favorit" && cam.area !== state.area) return false;
+        if (q) {
+          const hay = `${cam.name} ${cam.area} ${cam.note || ""}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+    }
+
+    function renderChips() {
+      const areas = ["Semua", "Favorit", ...new Set(cameras.map((c) => c.area).filter(Boolean))];
+      const container = document.getElementById("areaChips");
+      container.innerHTML = "";
+      areas.forEach((area) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = `chip${state.area === area ? " active" : ""}`;
+        btn.textContent = area === "Favorit" ? "★ Favorit" : area;
+        btn.addEventListener("click", () => {
+          haptic("light");
+          state.area = area;
+          renderChips();
+          renderGrid();
+        });
+        container.appendChild(btn);
+      });
+    }
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function renderGrid() {
+      const grid = document.getElementById("cameraGrid");
+      const list = getFilteredCameras();
+      document.getElementById("camCounter").textContent = `${list.length} dari ${cameras.length} kamera`;
+
+      grid.className = `camera-grid cols-${state.cols}`;
+
+      if (list.length === 0) {
+        grid.innerHTML = `
+          <div class="empty-state" style="grid-column: 1 / -1;">
+            <p style="margin:0 0 10px; font-weight:600; color:var(--text);">Tidak ada kamera yang cocok</p>
+            <p style="margin:0; font-size:12.5px;">Coba ubah filter wilayah atau tambahkan link YouTube Live CCTV baru.</p>
+          </div>
+        `;
+        return;
+      }
+
+      grid.innerHTML = "";
+      list.forEach((cam) => {
+        const parsed = parseYouTubeSource(cam.sourceUrl, cam.channelId);
+        const shouldMountIframe = !state.saverMode || state.loadedIds.has(cam.id);
+
+        const card = document.createElement("article");
+        card.className = "cam-card";
+
+        const videoBox = document.createElement("div");
+        videoBox.className = "video-box";
+
+        if (shouldMountIframe) {
+          const iframe = document.createElement("iframe");
+          const sep = parsed.embedUrl.includes("?") ? "&" : "?";
+          iframe.src = `${parsed.embedUrl}${sep}t=${state.reloadTick}`;
+          iframe.title = cam.name;
+          iframe.loading = "lazy";
+          iframe.allow = "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share";
+          iframe.allowFullscreen = true;
+          iframe.referrerPolicy = "strict-origin-when-cross-origin";
+          videoBox.appendChild(iframe);
+        } else {
+          const poster = document.createElement("button");
+          poster.type = "button";
+          poster.className = "video-poster";
+          if (parsed.thumbUrl) {
+            poster.style.backgroundImage = `url('${parsed.thumbUrl}')`;
+          }
+          poster.innerHTML = `
+            <span class="play-circle" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"></polygon></svg>
+            </span>
+            <span class="poster-hint">Ketuk untuk putar Live</span>
+          `;
+          poster.addEventListener("click", () => {
+            haptic("medium");
+            state.loadedIds.add(cam.id);
+            renderGrid();
+          });
+          videoBox.appendChild(poster);
+        }
+
+        const body = document.createElement("div");
+        body.className = "cam-body";
+        body.innerHTML = `
+          <div class="cam-head">
+            <div class="cam-title-wrap">
+              <h2 class="cam-title">${escapeHtml(cam.name)}</h2>
+              <div class="cam-sub">${escapeHtml(cam.area)}${cam.note ? " · " + escapeHtml(cam.note) : ""}</div>
+            </div>
+            <span class="live-tag"><span class="live-dot"></span>LIVE</span>
+          </div>
+          <div class="cam-actions">
+            <div class="cam-action-group">
+              <button type="button" class="mini-btn${cam.favorite ? " fav-on" : ""}" data-act="fav" title="Favorit">
+                ${cam.favorite ? "★" : "☆"}<span>Favorit</span>
+              </button>
+              <button type="button" class="mini-btn" data-act="edit" title="Edit link">
+                ✎<span>Edit</span>
+              </button>
+            </div>
+            <div class="cam-action-group">
+              <button type="button" class="mini-btn" data-act="focus" title="Layar penuh">
+                ⛶<span>Fokus</span>
+              </button>
+              <button type="button" class="mini-btn" data-act="yt" title="Buka di YouTube">
+                ↗<span>YT</span>
+              </button>
+            </div>
+          </div>
+        `;
+
+        body.querySelector('[data-act="fav"]').addEventListener("click", () => {
+          haptic("light");
+          cam.favorite = !cam.favorite;
+          saveData();
+          renderGrid();
+          showToast(cam.favorite ? "Ditambahkan ke Favorit" : "Dihapus dari Favorit");
+        });
+
+        body.querySelector('[data-act="edit"]').addEventListener("click", () => {
+          haptic("light");
+          openCamModal(cam);
+        });
+
+        body.querySelector('[data-act="focus"]').addEventListener("click", () => {
+          haptic("medium");
+          openFocusModal(cam.id);
+        });
+
+        body.querySelector('[data-act="yt"]').addEventListener("click", () => {
+          openExternal(parsed.watchUrl);
+        });
+
+        card.appendChild(videoBox);
+        card.appendChild(body);
+        grid.appendChild(card);
+      });
+    }
+
+    // Add / Edit Modal
+    const camModal = document.getElementById("camModal");
+    function openCamModal(cam = null) {
+      document.getElementById("camModalTitle").textContent = cam ? "Edit Kamera CCTV" : "Tambah Kamera CCTV";
+      document.getElementById("camIdField").value = cam ? cam.id : "";
+      document.getElementById("camNameField").value = cam ? cam.name : "";
+      document.getElementById("camAreaField").value = cam ? cam.area : "Puncak & Cisarua";
+      document.getElementById("camUrlField").value = cam ? cam.sourceUrl : "";
+      document.getElementById("camNoteField").value = cam ? (cam.note || "") : "";
+      document.getElementById("deleteCamBtn").style.display = cam ? "inline-flex" : "none";
+      camModal.classList.add("open");
+      syncTelegramBackButton();
+    }
+
+    function closeCamModal() {
+      camModal.classList.remove("open");
+      syncTelegramBackButton();
+    }
+
+    // Focus Modal
+    const focusModal = document.getElementById("focusModal");
+    function openFocusModal(camId) {
+      const cam = cameras.find((c) => c.id === camId);
+      if (!cam) return;
+      state.focusCamId = camId;
+      const parsed = parseYouTubeSource(cam.sourceUrl, cam.channelId);
+
+      document.getElementById("focusTitle").textContent = cam.name;
+      document.getElementById("focusSub").textContent = `${cam.area}${cam.note ? " · " + cam.note : ""}`;
+
+      const sep = parsed.embedUrl.includes("?") ? "&" : "?";
+      document.getElementById("focusVideoBox").innerHTML = `
+        <iframe
+          src="${parsed.embedUrl}${sep}autoplay=1&t=${Date.now()}"
+          title="${escapeHtml(cam.name)}"
+          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+          allowfullscreen
+          referrerpolicy="strict-origin-when-cross-origin">
+        </iframe>
+      `;
+
+      const strip = document.getElementById("focusSwitchStrip");
+      strip.innerHTML = "";
+      cameras.forEach((c) => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = `chip${c.id === camId ? " active" : ""}`;
+        b.textContent = c.name.split("—")[0].trim();
+        b.addEventListener("click", () => {
+          haptic("light");
+          openFocusModal(c.id);
+        });
+        strip.appendChild(b);
+      });
+
+      document.getElementById("focusOpenYtBtn").onclick = () => openExternal(parsed.watchUrl);
+      document.getElementById("focusReloadBtn").onclick = () => {
+        haptic("light");
+        openFocusModal(camId);
+        showToast("Stream dimuat ulang");
+      };
+      document.getElementById("focusEditBtn").onclick = () => {
+        closeFocusModal();
+        openCamModal(cam);
+      };
+
+      focusModal.classList.add("open");
+      syncTelegramBackButton();
+    }
+
+    function closeFocusModal() {
+      focusModal.classList.remove("open");
+      document.getElementById("focusVideoBox").innerHTML = "";
+      state.focusCamId = null;
+      syncTelegramBackButton();
+    }
+
+    function syncTelegramBackButton() {
+      if (!tg || !tg.BackButton) return;
+      const anyOpen = camModal.classList.contains("open") || focusModal.classList.contains("open");
+      if (anyOpen) {
+        tg.BackButton.show();
+      } else {
+        tg.BackButton.hide();
+      }
+    }
+
+    // Event Bindings
+    document.getElementById("addCamBtn").addEventListener("click", () => {
+      haptic("light");
+      openCamModal(null);
+    });
+
+    document.getElementById("closeCamModalBtn").addEventListener("click", closeCamModal);
+    document.getElementById("closeFocusBtn").addEventListener("click", closeFocusModal);
+
+    camModal.addEventListener("click", (e) => {
+      if (e.target === camModal) closeCamModal();
+    });
+    focusModal.addEventListener("click", (e) => {
+      if (e.target === focusModal) closeFocusModal();
+    });
+
+    document.getElementById("camForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const id = document.getElementById("camIdField").value;
+      const name = document.getElementById("camNameField").value.trim();
+      const area = document.getElementById("camAreaField").value;
+      const sourceUrl = document.getElementById("camUrlField").value.trim();
+      const note = document.getElementById("camNoteField").value.trim();
+
+      if (!name || !sourceUrl) return;
+
+      if (id) {
+        const idx = cameras.findIndex((c) => c.id === id);
+        if (idx >= 0) {
+          cameras[idx] = { ...cameras[idx], name, area, sourceUrl, note, channelId: sourceUrl.includes("live_stream") ? cameras[idx].channelId : null };
+          showToast("Kamera diperbarui");
+        }
+      } else {
+        cameras.unshift({
+          id: "cam-" + Date.now(),
+          name,
+          area,
+          sourceUrl,
+          note,
+          favorite: false
+        });
+        showToast("Kamera baru ditambahkan");
+      }
+
+      saveData();
+      closeCamModal();
+      renderChips();
+      renderGrid();
+    });
+
+    document.getElementById("deleteCamBtn").addEventListener("click", () => {
+      const id = document.getElementById("camIdField").value;
+      if (!id) return;
+      cameras = cameras.filter((c) => c.id !== id);
+      saveData();
+      closeCamModal();
+      renderChips();
+      renderGrid();
+      showToast("Kamera dihapus");
+    });
+
+    document.getElementById("resetDefaultBtn").addEventListener("click", () => {
+      cameras = structuredClone(DEFAULT_CAMERAS);
+      saveData();
+      closeCamModal();
+      state.area = "Semua";
+      renderChips();
+      renderGrid();
+      showToast("Daftar kamera dikembalikan ke bawaan");
+    });
+
+    document.getElementById("searchInput").addEventListener("input", (e) => {
+      state.search = e.target.value;
+      renderGrid();
+    });
+
+    document.querySelectorAll(".layout-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        haptic("light");
+        state.cols = Number(btn.dataset.cols);
+        document.querySelectorAll(".layout-btn").forEach((b) => b.classList.toggle("active", b === btn));
+        saveData();
+        renderGrid();
+      });
+    });
+
+    document.getElementById("saverToggle").addEventListener("change", (e) => {
+      haptic("light");
+      state.saverMode = e.target.checked;
+      if (!state.saverMode) state.loadedIds.clear();
+      saveData();
+      renderGrid();
+      showToast(state.saverMode ? "Mode Hemat Kuota aktif" : "Semua live langsung dimuat");
+    });
+
+    document.getElementById("reloadAllBtn").addEventListener("click", () => {
+      haptic("medium");
+      state.reloadTick += 1;
+      renderGrid();
+      showToast("Memuat ulang semua live CCTV...");
+    });
+
+    document.getElementById("openChannelBtn").addEventListener("click", () => {
+      openExternal(PAKUAN_STREAMS_URL);
+    });
+
+    // Live WIB Clock
+    function updateClock() {
+      try {
+        const now = new Date();
+        const wib = new Intl.DateTimeFormat("id-ID", {
+          timeZone: "Asia/Jakarta",
+          hour: "2-digit",
+          minute: "2-digit",
+          second: "2-digit",
+          hour12: false
+        }).format(now);
+        document.getElementById("wibClock").textContent = `${wib} WIB`;
+      } catch (_) {}
+    }
+
+    // Init Telegram Mini App
+    function initTelegram() {
+      if (!tg) return;
+      try {
+        tg.ready();
+        tg.expand();
+        if (tg.colorScheme) {
+          document.documentElement.setAttribute("data-theme", tg.colorScheme);
+        }
+        tg.onEvent("themeChanged", () => {
+          if (tg.colorScheme) {
+            document.documentElement.setAttribute("data-theme", tg.colorScheme);
+          }
+        });
+        if (tg.BackButton) {
+          tg.BackButton.onClick(() => {
+            if (focusModal.classList.contains("open")) {
+              closeFocusModal();
+            } else if (camModal.classList.contains("open")) {
+              closeCamModal();
+            }
+          });
+        }
+      } catch (_) {}
+    }
+
+    initTelegram();
+    updateClock();
+    setInterval(updateClock, 1000);
+
+    loadData(() => {
+      document.getElementById("saverToggle").checked = state.saverMode;
+      document.getElementById("layout1Btn").classList.toggle("active", state.cols === 1);
+      document.getElementById("layout2Btn").classList.toggle("active", state.cols === 2);
+      renderChips();
+      renderGrid();
+    });
+  </script>
+</body>
+</html>
